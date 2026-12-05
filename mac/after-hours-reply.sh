@@ -21,6 +21,8 @@ DRY_RUN=1
 LOOKBACK_MINUTES=30
 RECENT_TEXT_MINUTES=30
 TEST_HOURS=24
+AWAY_UNTIL=""
+AWAY_MESSAGE=""
 DEFAULT_COUNTRY_CODE=1
 SEND_CHECK_SECONDS=20
 CALL_DB="$HOME/Library/Application Support/CallHistoryDB/CallHistory.storedata"
@@ -164,14 +166,22 @@ list_events() { # since_epoch, call_after, call_upto, msg_after, msg_upto
   fi
 }
 
+# Out of office: true for days before AWAY_UNTIL (the day you're back).
+is_away() { # YYYY-MM-DD
+  [ -n "$AWAY_UNTIL" ] && [ -n "$AWAY_MESSAGE" ] && [[ "$1" < "$AWAY_UNTIL" ]]
+}
+
 # Decides what to do with one event. Sets ACTION (reply/skip), REASON, NUM, MESSAGE.
 decide() { # epoch, kind, answered, raw, reference "now" epoch, dedupe file
   ACTION=skip
   MESSAGE=""
   if ! classify_number "$4"; then return; fi
   if [ "$2" = call ] && [ "$3" = 1 ]; then REASON="you answered"; return; fi
-  if is_business_hours "$1"; then REASON="during business hours"; return; fi
-  if already_replied "$(fmt_epoch "$1" %Y-%m-%d)" "$NUM" "$6"; then
+  local day away=0
+  day="$(fmt_epoch "$1" %Y-%m-%d)"
+  is_away "$day" && away=1
+  if [ "$away" = 0 ] && is_business_hours "$1"; then REASON="during business hours"; return; fi
+  if already_replied "$day" "$NUM" "$6"; then
     REASON="already auto-replied to this number today"; return
   fi
   if [ "$TEXTS_OK" = 1 ] && texted_them_recently "$NUM" $(($5 - RECENT_TEXT_MINUTES * 60)) "$5"; then
@@ -179,7 +189,13 @@ decide() { # epoch, kind, answered, raw, reference "now" epoch, dedupe file
   fi
   ACTION=reply
   REASON=""
-  if [ "$2" = call ]; then MESSAGE="$CALL_MESSAGE"; else MESSAGE="$TEXT_MESSAGE"; fi
+  if [ "$away" = 1 ]; then
+    MESSAGE="$AWAY_MESSAGE"
+  elif [ "$2" = call ]; then
+    MESSAGE="$CALL_MESSAGE"
+  else
+    MESSAGE="$TEXT_MESSAGE"
+  fi
 }
 
 # ----------------------------------------------------------------- sending --
@@ -283,7 +299,7 @@ run_test() {
     decide "$epoch" "$kind" "$answered" "$raw" $((epoch + 60)) "$dedupe"
     if [ "$ACTION" = reply ]; then
       echo "$(fmt_epoch "$epoch" %Y-%m-%d) $NUM" >> "$dedupe"
-      label="WOULD REPLY (\"${MESSAGE%%!*}!...\")"
+      label="WOULD REPLY (\"${MESSAGE:0:28}...\")"
       would=$((would + 1))
     else
       label="skip: $REASON"
@@ -298,6 +314,11 @@ run_test() {
   echo
   echo "After a call:  $CALL_MESSAGE"
   echo "After a text:  $TEXT_MESSAGE"
+  if is_away "$(date +%Y-%m-%d)"; then
+    echo
+    echo "OUT OF OFFICE until $AWAY_UNTIL: every call and text, at any hour, gets:"
+    echo "               $AWAY_MESSAGE"
+  fi
   echo
   if [ "$DRY_RUN" = 1 ]; then
     echo "Status: TEST MODE (DRY_RUN=1). To go live, set DRY_RUN=0 in settings.conf."

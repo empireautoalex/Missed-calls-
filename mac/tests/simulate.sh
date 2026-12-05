@@ -32,6 +32,7 @@ CALL_DB="$WORK/home/Library/Application Support/CallHistoryDB/CallHistory.stored
 CHAT_DB="$WORK/home/Library/Messages/chat.db"
 export HOME="$WORK/home"
 sed -i.bak 's/^SEND_CHECK_SECONDS=.*/SEND_CHECK_SECONDS=2/' "$APP/settings.conf"
+sed -i.bak 's/^AWAY_UNTIL=.*/AWAY_UNTIL=""/' "$APP/settings.conf"   # out-of-office tested separately
 
 # --- fake clock: Tue Nov 10 2026, 8:00 PM Pacific ---------------------------------
 FAKE_NOW="$(epoch_of '2026-11-10 20:00')"
@@ -214,6 +215,31 @@ FAKE_NOW=$((FAKE_NOW + 60)); export FAKE_NOW
 add_call '2026-11-15 12:01' '+15550000033' 0     # arrived while it was off
 run
 check "calls from while it was off are ignored"     '[ ! -s "$SENDS" ]'
+
+echo
+echo "== Out of office (back Monday Dec 7) =="
+set_setting AWAY_UNTIL '"2026-12-07"'
+: > "$SENDS"
+FAKE_NOW="$(epoch_of '2026-12-05 11:00')"; export FAKE_NOW   # Sat 11 AM, normally open
+check "test command shows out-of-office message"    'run --test | grep -q "OUT OF OFFICE until 2026-12-07"'
+add_call '2026-12-05 10:59' '+15550000040' 0
+add_text '2026-12-05 10:59' '+15550000041'
+run
+check "call during business hours gets away message" 'grep -q "^imessage|+15550000040|Hi, just a heads-up that I.m out of the office" "$SENDS"'
+check "text during business hours gets away message" 'grep -q "+15550000041|Hi, just a heads-up" "$SENDS"'
+FAKE_NOW="$(epoch_of '2026-12-05 11:05')"; export FAKE_NOW
+add_call '2026-12-05 11:04' '+15550000040' 0
+: > "$SENDS"
+run
+check "still one auto-reply per number per day"     '[ ! -s "$SENDS" ]'
+FAKE_NOW="$(epoch_of '2026-12-07 11:00')"; export FAKE_NOW   # Mon 11 AM, back
+add_call '2026-12-07 10:59' '+15550000042' 0
+run
+check "back on Monday: business hours, no reply"    '[ ! -s "$SENDS" ]'
+FAKE_NOW="$(epoch_of '2026-12-07 19:00')"; export FAKE_NOW   # Mon 7 PM
+add_call '2026-12-07 18:59' '+15550000043' 0
+run
+check "back on Monday: after hours, normal message" 'grep -q "+15550000043|Thanks for calling" "$SENDS"'
 
 echo
 echo "== Activity log =="

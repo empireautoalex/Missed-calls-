@@ -124,6 +124,17 @@ Edit `~/AfterHoursReply/settings.conf`. Hours use a 24-hour clock (`18:00` = 6 P
 means closed all day. If you change the hours, also update `HOURS_TEXT`, which is how the hours
 read in the text. Changes apply within a minute; no need to reinstall.
 
+## Out of office
+To reply to **every** call and text, at any hour, while you're away, set these two lines in
+`settings.conf`:
+```
+AWAY_UNTIL="2026-12-07"
+AWAY_MESSAGE="Hi, just a heads-up that I'm out of the office today and won't be back until Monday, December 7. I'll get back to you then. If it's urgent, text me and I'll reply when I can. Thanks! – Alex"
+```
+`AWAY_UNTIL` is the day you're **back**. From that day on, normal business hours apply again on
+their own. Each number still gets at most one auto-reply a day. Set `AWAY_UNTIL=""` to turn it
+off early.
+
 ## Turning it off
 Double-click **Turn Off.command**. To turn it back on, double-click **Install.command**. It
 will ignore anything that came in while it was off.
