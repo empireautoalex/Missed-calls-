@@ -4,13 +4,13 @@ Your iPhone's calls and texts already show up on this Mac. This tool watches the
 someone calls or texts **outside your business hours**, it texts them back through the
 Messages app. It's free: no Twilio and no paid app.
 
-**Your business hours:** Mon–Fri 9 AM–6 PM, Sat 10 AM–4 PM, closed Sunday (change them in `settings.conf`)
+**Your business hours:** Mon–Fri 10:30 AM–7 PM, Sat 10:30 AM–5 PM, closed Sunday (change them in `settings.conf`)
 
 **After a missed call:**
-> Thanks for calling! I'm currently outside business hours. My hours are Mon–Fri 9 AM–6 PM, Sat 10 AM–4 PM (closed Sunday). I'll get back to you during business hours.
+> Thanks for calling! I'm currently outside business hours. My hours are Mon–Fri 10:30 AM–7 PM, Sat 10:30 AM–5 PM (closed Sunday). I'll get back to you during business hours.
 
 **After a text:**
-> Thanks for your message! I'm currently outside business hours. My hours are Mon–Fri 9 AM–6 PM, Sat 10 AM–4 PM (closed Sunday). I'll get back to you during business hours.
+> Thanks for your message! I'm currently outside business hours. My hours are Mon–Fri 10:30 AM–7 PM, Sat 10:30 AM–5 PM (closed Sunday). I'll get back to you during business hours.
 
 ## The rules it follows
 
@@ -120,7 +120,7 @@ Summary: 2 would get an auto-reply, 4 skipped.
 To go back to test mode, change it back to `DRY_RUN=1`.
 
 ## Changing your hours or message
-Edit `~/AfterHoursReply/settings.conf`. Hours use a 24-hour clock (`18:00` = 6 PM), and `""`
+Edit `~/AfterHoursReply/settings.conf`. Hours use a 24-hour clock (`19:00` = 7 PM), and `""`
 means closed all day. If you change the hours, also update `HOURS_TEXT`, which is how the hours
 read in the text. Changes apply within a minute; no need to reinstall.
 

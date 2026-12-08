@@ -106,10 +106,10 @@ set_setting() { sed -i.bak "s/^$1=.*/$1=$2/" "$APP/settings.conf"; }
 # --- the last day of calls and texts (now = Tue 8:00 PM) --------------------------
 add_call '2026-11-09 10:00' '+15550000099' 0     # Mon 10 AM: more than 24 hours ago
 add_call '2026-11-09 21:00' '+15550000001' 0     # Mon 9 PM: after hours
-add_call '2026-11-10 10:00' '(555) 000-0002' 0   # Tue 10 AM: business hours
-add_call '2026-11-10 08:59' '5550000003' 0       # Tue 8:59 AM: before opening
-add_call '2026-11-10 18:00' '5550000004' 0       # Tue 6:00 PM: just closed
-add_call '2026-11-10 19:00' '5550000005' 0       # Tue 7 PM: after hours
+add_call '2026-11-10 11:00' '(555) 000-0002' 0   # Tue 11 AM: business hours
+add_call '2026-11-10 10:29' '5550000003' 0       # Tue 10:29 AM: before opening
+add_call '2026-11-10 19:00' '5550000004' 0       # Tue 7:00 PM: just closed
+add_call '2026-11-10 19:05' '5550000005' 0       # Tue 7:05 PM: after hours
 add_call '2026-11-10 19:10' '+15550000005' 0     # same caller again
 add_call '2026-11-10 19:20' '' 0                 # no caller ID
 add_call '2026-11-10 19:21' '+266696687' 0       # "ANONYMOUS"
@@ -132,8 +132,8 @@ line() { echo "$OUT" | grep -F -- "$1"; }
 check "Mon 9 PM call gets a reply"                  'line "+15550000001" | grep -q "WOULD REPLY"'
 check "call over 24 hours ago is not listed"        '! line "+15550000099" >/dev/null'
 check "business-hours call skipped"                 'line "+15550000002" | grep -q "during business hours"'
-check "8:59 AM call gets a reply (before opening)"  'line "+15550000003" | grep -q "WOULD REPLY"'
-check "6:00 PM call gets a reply (just closed)"     'line "+15550000004" | grep -q "WOULD REPLY"'
+check "10:29 AM call gets a reply (before opening)"  'line "+15550000003" | grep -q "WOULD REPLY"'
+check "7:00 PM call gets a reply (just closed)"     'line "+15550000004" | grep -q "WOULD REPLY"'
 check "10-digit number gets +1, replied once"       '[ "$(line "+15550000005" | grep -c "WOULD REPLY")" = 1 ]'
 check "second call same day skipped"                'line "+15550000005" | grep -q "already auto-replied"'
 check "no caller ID skipped"                        '[ "$(echo "$OUT" | grep -c "private number")" = 2 ]'
@@ -196,12 +196,12 @@ check "nothing new, nothing sent"                   '[ ! -s "$SENDS" ]'
 
 echo
 echo "== Weekend hours =="
-FAKE_NOW="$(epoch_of '2026-11-14 16:10')"; export FAKE_NOW   # Sat 4:10 PM
-add_call '2026-11-14 15:59' '+15550000030' 0     # Sat 3:59 PM: open
-add_call '2026-11-14 16:00' '+15550000031' 0     # Sat 4:00 PM: closed
+FAKE_NOW="$(epoch_of '2026-11-14 17:10')"; export FAKE_NOW   # Sat 5:10 PM
+add_call '2026-11-14 16:59' '+15550000030' 0     # Sat 4:59 PM: open
+add_call '2026-11-14 17:00' '+15550000031' 0     # Sat 5:00 PM: closed
 run
-check "Saturday 3:59 PM is business hours"          '! grep -q "+15550000030" "$SENDS" && grep -q "+15550000030.*during business hours" "$APP/logs/activity.log"'
-check "Saturday 4:00 PM gets a reply"               'grep -q "+15550000031" "$SENDS"'
+check "Saturday 4:59 PM is business hours"          '! grep -q "+15550000030" "$SENDS" && grep -q "+15550000030.*during business hours" "$APP/logs/activity.log"'
+check "Saturday 5:00 PM gets a reply"               'grep -q "+15550000031" "$SENDS"'
 FAKE_NOW="$(epoch_of '2026-11-15 12:01')"; export FAKE_NOW   # Sun noon
 add_call '2026-11-15 12:00' '+15550000032' 0
 run
@@ -236,8 +236,8 @@ FAKE_NOW="$(epoch_of '2026-12-07 11:00')"; export FAKE_NOW   # Mon 11 AM, back
 add_call '2026-12-07 10:59' '+15550000042' 0
 run
 check "back on Monday: business hours, no reply"    '[ ! -s "$SENDS" ]'
-FAKE_NOW="$(epoch_of '2026-12-07 19:00')"; export FAKE_NOW   # Mon 7 PM
-add_call '2026-12-07 18:59' '+15550000043' 0
+FAKE_NOW="$(epoch_of '2026-12-07 19:02')"; export FAKE_NOW   # Mon 7:02 PM
+add_call '2026-12-07 19:01' '+15550000043' 0
 run
 check "back on Monday: after hours, normal message" 'grep -q "+15550000043|Thanks for calling" "$SENDS"'
 
