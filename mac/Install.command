@@ -6,13 +6,13 @@ LABEL="com.afterhoursreply.agent"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 CHAT_DB="$HOME/Library/Messages/chat.db"
 
-pause() { echo; read -n 1 -s -r -p "Press any key to close this window."; echo; }
+pause() { [ -n "$NO_PAUSE" ] && return; echo; read -n 1 -s -r -p "Press any key to close this window."; echo; }
 
 echo "== After-hours auto-reply: install =="
 echo
 mkdir -p "$DEST/logs" "$DEST/state" "$HOME/Library/LaunchAgents"
 if [ "$SRC" != "$DEST" ]; then
-  for f in after-hours-reply.sh send-message.applescript Install.command Test.command "Turn Off.command" README.md; do
+  for f in after-hours-reply.sh send-message.applescript Install.command Test.command "Turn Off.command" "Go Live.command" README.md; do
     cp "$SRC/$f" "$DEST/" || { echo "Couldn't copy $f"; pause; exit 1; }
   done
   if [ -f "$DEST/settings.conf" ]; then
@@ -91,5 +91,5 @@ else
   echo "Mode: TEST (nothing is sent). Double-click Test.command to see what it would do."
   echo "To go live, open $DEST/settings.conf and change DRY_RUN=1 to DRY_RUN=0."
 fi
-open "$DEST"
+[ -z "$NO_PAUSE" ] && open "$DEST"
 pause

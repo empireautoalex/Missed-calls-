@@ -30,6 +30,7 @@ Messages app. It's free: no Twilio and no paid app.
 |---|---|
 | **Install.command** | Double-click to turn it on (or to update it). |
 | **Test.command** | Double-click to see what it *would have done* over the last 24 hours. Sends nothing. |
+| **Go Live.command** | Does it all in one step: installs, sets your hours, turns test mode off. |
 | **Turn Off.command** | Double-click to stop it. |
 | `settings.conf` | Your hours, messages, and the test/live switch (`DRY_RUN`). |
 | `after-hours-reply.sh` | The script the Mac runs every minute. |
@@ -42,6 +43,14 @@ After you install, everything lives in your home folder at **`~/AfterHoursReply`
 - `test-results.txt`: the last Test.command results
 
 ---
+
+## Quickest setup
+1. Do **Step 0** and **Step 1** below (iPhone settings and Full Disk Access).
+2. Double-click **Go Live.command**. It installs, sets your hours, turns test mode **off**, and
+   shows what it would have done in the last 24 hours. Click **OK** on any "control Messages" popups.
+3. Leave the Mac on and awake.
+
+To go through it step by step instead, with a test-mode check first, follow the full setup below.
 
 ## Setup
 
